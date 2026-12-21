@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>My Happy Planner 2027</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #faf4ec;
+      --card: #fffcf7;
+      --ink: #3b302b;
+      --muted: #7c6d64;
+      --line: #eadcc9;
+      --rose: #df96ab;
+      --rose-soft: #fae7ed;
+      --sage: #769b84;
+      --sage-soft: #e6f0e9;
+      --butter: #e7c36a;
+      --butter-soft: #fcf2d4;
+      --lavender: #9f8fd1;
+      --lavender-soft: #efeafc;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 6% 4%, rgba(223, 150, 171, 0.25), transparent 36%),
+        radial-gradient(circle at 94% 10%, rgba(118, 155, 132, 0.22), transparent 38%),
+        radial-gradient(circle at 50% 100%, rgba(231, 195, 106, 0.20), transparent 46%),
+        var(--paper);
+      min-height: 100dvh;
+      padding-bottom: calc(92px + env(safe-area-inset-bottom));
+    }
+
+    .font-serif-planner {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+
+    .paper-card {
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(255, 252, 247, 0.96)),
+        var(--card);
+      border: 1px solid var(--line);
+      border-radius: 26px;
+      box-shadow: 0 12px 28px rgba(78, 56, 43, 0.06);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .paper-card::before {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border: 1px dashed rgba(167, 135, 116, 0.30);
+      border-radius: 19px;
+      pointer-events: none;
+    }
+
+    .washi-rose {
+      position: absolute;
+      top: -4px;
+      left: 18px;
+      width: 74px;
+      height: 17px;
+      background: repeating-linear-gradient(-45deg, #f1c3d0, #f1c3d0 6px, #f8dde5 6px, #f8dde5 12px);
+      transform: rotate(-3.5deg);
+      border-radius: 4px;
+      opacity: 0.92;
+      pointer-events: none;
+    }
+
+    .washi-sage {
+      position: absolute;
+      top: -4px;
+      right: 20px;
+      width: 66px;
+      height: 17px;
+      background: linear-gradient(90deg, #c1dac9, #dcebdf);
+      transform: rotate(3deg);
+      border-radius: 4px;
+      opacity: 0.9;
+      pointer-events: none;
+    }
+
+    .nav-btn.active {
+      background: var(--rose-soft);
+      color: #7d364b;
+      font-weight: 700;
+      box-shadow: inset 0 0 0 1px rgba(209, 118, 145, 0.35);
+    }
+
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-24px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 120;
+    }
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast px-4 py-2 rounded-full bg-[#3b302b] text-[#fffcf7] text-xs font-semibold shadow-lg"></div>
+
+  <div class="max-w-xl mx-auto px-3.5 pt-4 space-y-4">
+    <!-- Top Header -->
+    <header class="paper-card p-4 pt-5">
+      <div class="washi-rose"></div>
+      <div class="washi-sage"></div>
+      <div class="flex items-start justify-between gap-2 relative z-10">
+        <div>
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#e6f0e9] text-[#2c543c]">
+            <span>🌿</span><span>My Happy Planner 2027</span>
+          </div>
+          <h1 id="greeting" class="font-serif-planner text-3xl font-bold leading-none mt-1.5">Hey sunshine ✨</h1>
+          <p id="today-label" class="text-xs text-[#7c6d64] mt-1"></p>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button onclick="openSheetsModal()" class="px-3 py-2 rounded-2xl text-xs font-semibold bg-[#f7efe4] border border-[#eadcc9] active:scale-95">
+            ☁️ Sync
+          </button>
+          <button onclick="openEntryModal(state.selectedDate)" class="px-3.5 py-2 rounded-2xl text-xs font-semibold bg-[#df96ab] text-white shadow-sm active:scale-95">
+            + Add
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- TAB 1: PLANNER -->
+    <main id="tab-planner" class="space-y-4">
+      <!-- Monthly Quote Banner -->
+      <section class="paper-card px-4 py-3">
+        <div class="relative z-10 flex items-center justify-between gap-2">
+          <div>
+            <div id="quote-month" class="text-[10px] uppercase tracking-wider font-bold text-[#8a5566]"></div>
+            <p id="quote-text" class="font-serif-planner italic text-lg text-[#3b302b] leading-snug"></p>
+          </div>
+          <span class="text-xl">🍃</span>
+        </div>
+      </section>
+
+      <!-- Week Strip -->
+      <section class="paper-card p-3.5">
+        <div class="flex items-center justify-between mb-2 relative z-10">
+          <button onclick="shiftWeek(-1)" class="px-2.5 py-1 rounded-xl bg-[#f7efe4] text-xs font-semibold">‹ Prev</button>
+          <span id="week-range" class="text-xs font-semibold text-[#6c5d54]"></span>
+          <button onclick="shiftWeek(1)" class="px-2.5 py-1 rounded-xl bg-[#f7efe4] text-xs font-semibold">Next ›</button>
+        </div>
+        <div id="week-strip" class="grid grid-cols-7 gap-1.5 relative z-10"></div>
+      </section>
+
+      <!-- 5-Colour Happy Scale + Quran Tick -->
+      <section class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="paper-card p-3.5 space-y-2">
+          <div class="flex items-center justify-between relative z-10">
+            <span class="text-[11px] uppercase tracking-wider font-bold text-[#7c6d64]">Happy Scale</span>
+            <button onclick="openPixelsModal()" class="text-[11px] font-semibold text-[#7d364b] underline">Year in Pixels</button>
+          </div>
+          <div id="mood-row" class="grid grid-cols-5 gap-1.5 relative z-10"></div>
+          <div id="mood-summary" class="text-[11px] text-[#7c6d64] relative z-10"></div>
+        </div>
+
+        <div class="paper-card p-3.5 flex items-center justify-between">
+          <div class="relative z-10">
+            <div class="text-[11px] uppercase tracking-wider font-bold text-[#7c6d64]">Quran Habit</div>
+            <div id="quran-label" class="text-sm font-bold mt-0.5">Not ticked yet</div>
+          </div>
+          <button id="quran-btn" onclick="toggleQuran()" class="relative z-10 px-4 py-2.5 rounded-2xl text-xs font-bold border transition active:scale-95">
+            📖 Tick
+          </button>
+        </div>
+      </section>
+
+      <!-- Daily Spread -->
+      <section class="paper-card p-4 space-y-4">
+        <div class="flex items-start justify-between gap-2 border-b border-[#eadcc9] pb-3 relative z-10">
+          <div>
+            <div class="text-[11px] uppercase tracking-wider font-bold text-[#8c7c72]">Daily Spread</div>
+            <h2 id="spread-title" class="font-serif-planner text-2xl font-bold leading-tight"></h2>
+            <div id="spread-milestones" class="flex flex-wrap gap-1.5 mt-1"></div>
+          </div>
+          <button onclick="openEntryModal(state.selectedDate)" class="px-3 py-1.5 rounded-xl bg-[#fae7ed] text-[#7d364b] text-xs font-semibold shrink-0">
+            + Duty / Event
+          </button>
+        </div>
+
+        <!-- Stickers -->
+        <div class="rounded-2xl bg-[#fff8f9] border border-[#eadcc9] p-3 space-y-2 relative z-10">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-[#7c6d64]">Stickers (tap to peel)</span>
+            <span id="sticker-count" class="text-[11px] font-semibold text-[#8c7c72]">0</span>
+          </div>
+          <div id="day-stickers" class="flex flex-wrap gap-1.5 min-h-[32px]"></div>
+          <div id="sticker-tray" class="flex flex-wrap gap-1.5 pt-2 border-t border-[#eadcc9]"></div>
+        </div>
+
+        <!-- Entries: HTPN, MAHSA, Leave/Cover, Kids/Family -->
+        <div class="space-y-2 relative z-10">
+          <h3 class="font-serif-planner text-xl font-bold">Duties, Clinics & Family</h3>
+          <div id="day-entries" class="space-y-2"></div>
+        </div>
+
+        <!-- Notes -->
+        <div class="space-y-2 relative z-10">
+          <div class="flex items-center justify-between">
+            <label for="day-note" class="font-serif-planner text-xl font-bold">Quick Notes</label>
+            <button onclick="saveNote()" class="px-3.5 py-1.5 rounded-xl bg-[#3b302b] text-white text-xs font-semibold active:scale-95">
+              Save
+            </button>
+          </div>
+          <textarea id="day-note" rows="3" placeholder="Handover reminders, Shopee pickup, gratitude..." class="w-full rounded-2xl border border-[#eadcc9] bg-white/90 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#df96ab]"></textarea>
+        </div>
+      </section>
+    </main>
+
+    <!-- TAB 2: CALENDAR -->
+    <section id="tab-calendar" class="hidden space-y-4">
+      <div class="paper-card p-4 space-y-3">
+        <div class="flex items-center justify-between relative z-10">
+          <button onclick="shiftMonth(-1)" class="px-3 py-1.5 rounded-xl bg-[#f7efe4] text-xs font-semibold">‹ Prev</button>
+          <h2 id="cal-title" class="font-serif-planner text-2xl font-bold"></h2>
+          <button onclick="shiftMonth(1)" class="px-3 py-1.5 rounded-xl bg-[#f7efe4] text-xs font-semibold">Next ›</button>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 relative z-10">
+          <div class="flex flex-wrap gap-1.5">
+            <button data-f="ALL" onclick="setFilter('ALL')" class="cal-filter px-2.5 py-1 rounded-full text-xs font-semibold border">All</button>
+            <button data-f="HTPN" onclick="setFilter('HTPN')" class="cal-filter px-2.5 py-1 rounded-full text-xs font-semibold border">HTPN</button>
+            <button data-f="MAHSA" onclick="setFilter('MAHSA')" class="cal-filter px-2.5 py-1 rounded-full text-xs font-semibold border">MAHSA</button>
+            <button data-f="FAMILY" onclick="setFilter('FAMILY')" class="cal-filter px-2.5 py-1 rounded-full text-xs font-semibold border">Kids & Family</button>
+          </div>
+          <button id="stamp-btn" onclick="toggleStampMode()" class="px-3 py-1 rounded-full text-xs font-semibold border bg-white">
+            ✨ Stamp: Off
+          </button>
+        </div>
+
+        <div id="stamp-bar" class="hidden flex-wrap gap-1.5 p-2 rounded-2xl bg-[#fff8f9] border border-[#eadcc9] relative z-10"></div>
+
+        <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-[#8c7c72] relative z-10">
+          <div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div><div>Sun</div>
+        </div>
+        <div id="month-grid" class="grid grid-cols-7 gap-1.5 relative z-10"></div>
+      </div>
+
+      <!-- Important Dates / EDDs / School & Raya -->
+      <div class="paper-card p-4 space-y-2.5">
+        <h3 class="font-serif-planner text-xl font-bold relative z-10">Important Dates & EDDs</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 relative z-10">
+          <input id="ms-date" type="date" class="rounded-xl border border-[#eadcc9] px-3 py-2 text-xs bg-white" />
+          <input id="ms-title" type="text" placeholder="Ramadhan, Raya, Pt EDD, Outing..." class="sm:col-span-2 rounded-xl border border-[#eadcc9] px-3 py-2 text-xs bg-white" />
+        </div>
+        <div class="flex items-center justify-between gap-2 relative z-10">
+          <select id="ms-icon" class="rounded-xl border border-[#eadcc9] px-3 py-2 text-xs bg-white">
+            <option value="🤰">🤰 Pt EDD</option>
+            <option value="🕌">🕌 Ramadhan / Raya</option>
+            <option value="🎒">🎒 School / Outing</option>
+            <option value="🎂">🎂 Birthday</option>
+            <option value="✈️">✈️ Trip</option>
+          </select>
+          <button onclick="addMilestone()" class="px-4 py-2 rounded-xl bg-[#df96ab] text-white text-xs font-semibold">Add Date</button>
+        </div>
+        <div id="milestones-list" class="space-y-1.5 relative z-10"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: HEALTH & GOALS -->
+    <section id="tab-health" class="hidden space-y-4">
+      <div class="paper-card p-4 space-y-2.5">
+        <h3 class="font-serif-planner text-xl font-bold relative z-10">Weight Tracker</h3>
+        <div class="flex gap-2 relative z-10">
+          <input id="weight-val" type="number" step="0.1" placeholder="e.g. 58.2 kg" class="flex-1 rounded-xl border border-[#eadcc9] px-3 py-2 text-sm bg-white" />
+          <button onclick="addWeight()" class="px-4 py-2 rounded-xl bg-[#769b84] text-white text-xs font-semibold">Log</button>
+        </div>
+        <div id="weight-list" class="space-y-1.5 relative z-10"></div>
+      </div>
+
+      <div class="paper-card p-4 space-y-2.5">
+        <h3 class="font-serif-planner text-xl font-bold relative z-10">Menses Tracker</h3>
+        <div class="grid grid-cols-2 gap-2 relative z-10">
+          <input id="period-start" type="date" class="rounded-xl border border-[#eadcc9] px-3 py-2 text-xs bg-white" />
+          <input id="period-end" type="date" class="rounded-xl border border-[#eadcc9] px-3 py-2 text-xs bg-white" />
+        </div>
+        <button onclick="addPeriod()" class="relative z-10 w-full py-2 rounded-xl bg-[#fae7ed] text-[#7d364b] text-xs font-semibold">Save Cycle</button>
+        <div id="period-list" class="space-y-1.5 relative z-10"></div>
+      </div>
+
+      <div class="paper-card p-4 space-y-2.5">
+        <div class="flex items-center justify-between relative z-10">
+          <h3 class="font-serif-planner text-xl font-bold">2027 Goals & Reminders</h3>
+          <button onclick="openGoalModal()" class="px-3 py-1.5 rounded-xl bg-[#fcf2d4] text-[#5e4814] text-xs font-semibold">+ Goal</button>
+        </div>
+        <div id="goals-list" class="space-y-2 relative z-10"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: MORE -->
+    <section id="tab-more" class="hidden space-y-4">
+      <div class="paper-card p-4 space-y-2.5">
+        <h3 class="font-serif-planner text-xl font-bold relative z-10">To-Do & Kids</h3>
+        <div class="flex flex-wrap gap-2 relative z-10">
+          <input id="task-text" type="text" placeholder="Shopee pickup, forms, errands..." class="flex-1 min-w-[160px] rounded-xl border border-[#eadcc9] px-3 py-2 text-sm bg-white" />
+          <select id="task-tag" class="rounded-xl border border-[#eadcc9] px-2.5 py-2 text-xs bg-white">
+            <option value="Family">Family</option>
+            <option value="Aiman">Aiman</option>
+            <option value="Nuha">Nuha</option>
+            <option value="Aidin">Aidin</option>
+            <option value="Hana">Hana</option>
+            <option value="HTPN">HTPN</option>
+            <option value="MAHSA">MAHSA</option>
+          </select>
+          <button onclick="addTask()" class="px-3.5 py-2 rounded-xl bg-[#3b302b] text-white text-xs font-semibold">Add</button>
+        </div>
+        <div id="tasks-list" class="space-y-1.5 relative z-10"></div>
+      </div>
+
+      <div class="paper-card p-4 space-y-2.5">
+        <div class="flex items-center justify-between relative z-10">
+          <h3 class="font-serif-planner text-xl font-bold">🛒 Shopping List</h3>
+          <button onclick="clearBought()" class="text-xs font-semibold text-[#7d364b] bg-[#fae7ed] px-2.5 py-1 rounded-xl">Clear Bought</button>
+        </div>
+        <div class="flex gap-2 relative z-10">
+          <input id="shop-text" type="text" placeholder="Groceries, fruit, snacks..." class="flex-1 rounded-xl border border-[#eadcc9] px-3 py-2 text-sm bg-white" />
+          <button onclick="addShop()" class="px-3.5 py-2 rounded-xl bg-[#769b84] text-white text-xs font-semibold">Add</button>
+        </div>
+        <div id="shop-list" class="space-y-1.5 relative z-10"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Bottom Nav -->
+  <nav class="fixed bottom-0 inset-x-0 bg-[#fffcf7]/95 backdrop-blur border-t border-[#eadcc9] pb-[env(safe-area-inset-bottom)] z-40">
+    <div class="max-w-xl mx-auto grid grid-cols-4 gap-1 p-2">
+      <button data-tab="planner" onclick="switchTab('planner')" class="nav-btn active py-2 rounded-2xl text-xs flex flex-col items-center gap-0.5">
+        <span>📖</span><span>Planner</span>
+      </button>
+      <button data-tab="calendar" onclick="switchTab('calendar')" class="nav-btn py-2 rounded-2xl text-xs flex flex-col items-center gap-0.5">
+        <span>🗓️</span><span>Calendar</span>
+      </button>
+      <button data-tab="health" onclick="switchTab('health')" class="nav-btn py-2 rounded-2xl text-xs flex flex-col items-center gap-0.5">
+        <span>🌿</span><span>Health</span>
+      </button>
+      <button data-tab="more" onclick="switchTab('more')" class="nav-btn py-2 rounded-2xl text-xs flex flex-col items-center gap-0.5">
+        <span>🛒</span><span>More</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Entry Modal -->
+  <div id="entry-modal" class="hidden fixed inset-0 bg-black/35 z-50 flex items-end sm:items-center justify-center p-3">
+    <div class="paper-card w-full max-w-md p-5 space-y-3 relative z-10 max-h-[90dvh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="font-serif-planner text-2xl font-bold">Add Duty / Event</h3>
+        <button onclick="closeEntryModal()" class="text-sm font-semibold text-[#7c6d64]">✕</button>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="text-[11px] font-semibold text-[#7c6d64]">Category</label>
+          <select id="en-cat" class="w-full rounded-xl border border-[#eadcc9] px-3 py-2 text-sm bg-white">
+            <option value="HTPN">HTPN (MOH)</option>
+            <option value="MAHSA">MAHSA (Locum)</option>
+            <option value="LEAVE_COVER">Leave / Cover Locum</option>
+            <option value="FAMILY">Kids & Family</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-[11px] font-semibold text-[#7c6d64]">Kid / Tag (optional)</label>
+          <select id="en-kid" class="w-full rounded-xl border border-[#eadcc9] px-3 py-2 text-sm bg-white">
+            <option value="">—</option>
+            <option value="Aiman">Aiman (17)</option>
+            <option value="Nuha">Nuha (13 · Asrama)</option>
+            <option value="Aidin">Aidin (11)</option>
+            <option value="Hana">Hana (7)</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="text-[11px] font-semibold text-[#7c6d64]">Date</label>
+          <input id="en-date" type="date" class="w-full rounded-xl border border-[#eadcc9] px-3 py-2 text-sm bg-white" />
+        </div>
+        <div>
+          <label class="text-[11px] font-semibold text-[#7c6d64]">Time / Type</label>
+          <input id="en-time" type="text" placeholder="08:30 Oncall / Clinic" class="w-full rounded-xl border border-[#eadcc9] px-3 py-2 text-sm bg-white" />
+        </div>
+      </div>
+      <div>
+        <label class="text-[11px] font-semibold text-[#7c6d64]">Title</label>
+        <input id="en-title" type="text" placeholder="e.g. MAHSA Clinic, HTPN Call, Hippo Comp" class="w-full rounded-xl border border-[#eadcc9] px-3 py-2 text-sm bg-white" />
+      </div>
+      <div class="rounded-2xl bg-[#fff8f9] border border-[#eadcc9] p-3 space-y-2">
+        <div class="text-xs font-semibold text-[#7c6d64]">Clinic Patient Names (for MAHSA / sessions)</div>
+        <div class="flex gap-1.5">
+          <input id="en-pt-input" type="text" placeholder="Patient name" class="flex-1 rounded-xl border border-[#eadcc9] px-2.5 py-1.5 text-xs bg-white" />
+          <button type="button" onclick="addDraftPt()" class="px-3 py-1.5 rounded-xl bg-[#769b84] text-white text-xs font-semibold">+</button>
+        </div>
+        <div id="en-pt-chips" class="flex flex-wrap gap-1.5"></div>
+      </div>
+      <button onclick="saveEntry()" class="w-full py-2.5 rounded-2xl bg-[#3b302b] text-white text-sm font-semibold active:scale-95">Save</button>
+    </div>
+  </div>
+
+  <!-- Goal Modal -->
+  <div id="goal-modal" class="hidden fixed inset-0 bg-black/35 z-50 flex items-center justify-center p-4">
+    <div class="paper-card w-full max-w-sm p-5 space-y-3 relative z-10">
+      <div class="flex items-center justify-between">
+        <h3 class="font-serif-planner text-2xl font-bold">New 2027 Goal</h3>
+        <button onclick="closeGoalModal()" class="text-sm font-semibold text-[#7c6d64]">✕</button>
+      </div>
+      <input id="goal-title" type="text" placeholder="e.g. Weight < 50kg / Extra net worth +25k" class="w-full rounded-xl border border-[#eadcc9] px-3 py-2 text-sm bg-white" />
+      <button onclick="saveGoal()" class="w-full py-2.5 rounded-xl bg-[#df96ab] text-white text-sm font-semibold">Add Goal</button>
+    </div>
+  </div>
+
+  <!-- Year in Pixels Modal -->
+  <div id="pixels-modal" class="hidden fixed inset-0 bg-black/35 z-50 flex items-center justify-center p-3">
+    <div class="paper-card w-full max-w-2xl p-4 space-y-3 relative z-10 max-h-[88dvh] overflow-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="font-serif-planner text-2xl font-bold">2027 Year in Pixels</h3>
+        <button onclick="closePixelsModal()" class="text-sm font-semibold text-[#7c6d64]">✕</button>
+      </div>
+      <div class="flex flex-wrap gap-2 text-xs">
+        <span class="px-2 py-0.5 rounded-full bg-[#e39bb0] text-white">Joy</span>
+        <span class="px-2 py-0.5 rounded-full bg-[#7fa08b] text-white">Calm</span>
+        <span class="px-2 py-0.5 rounded-full bg-[#ebc973] text-[#3b302b]">Okay</span>
+        <span class="px-2 py-0.5 rounded-full bg-[#9f8fd1] text-white">Tired</span>
+        <span class="px-2 py-0.5 rounded-full bg-[#c9b8ae] text-white">Low</span>
+      </div>
+      <div id="pixels-grid" class="overflow-x-auto"></div>
+    </div>
+  </div>
+
+  <!-- Sheets Backup Modal -->
+  <div id="sheets-modal" class="hidden fixed inset-0 bg-black/35 z-50 flex items-center justify-center p-4">
+    <div class="paper-card w-full max-w-md p-5 space-y-3 relative z-10">
+      <div class="flex items-center justify-between">
+        <h3 class="font-serif-planner text-2xl font-bold">☁️ Sheets Backup</h3>
+        <button onclick="closeSheetsModal()" class="text-sm font-semibold text-[#7c6d64]">✕</button>
+      </div>
+      <p class="text-xs text-[#7c6d64]">Local storage saves every tap automatically. Use your GAS <code>/exec</code> URL only when you want manual backup/pull.</p>
+      <input id="sh-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-xl border border-[#eadcc9] px-3 py-2 text-xs bg-white" />
+      <input id="sh-token" type="password" placeholder="Optional PLANNER_TOKEN" class="w-full rounded-xl border border-[#eadcc9] px-3 py-2 text-xs bg-white" />
+      <div class="grid grid-cols-3 gap-2">
+        <button onclick="saveSheets()" class="py-2 rounded-xl bg-[#f7efe4] text-xs font-semibold">Save</button>
+        <button onclick="syncSheets('backupAll')" class="py-2 rounded-xl bg-[#df96ab] text-white text-xs font-semibold">Push</button>
+        <button onclick="syncSheets('listAll')" class="py-2 rounded-xl bg-[#769b84] text-white text-xs font-semibold">Pull</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const KEY = 'happy_planner_2027_v1';
+    const STICKERS = ['🌸', '✈️', '🤰', '👶', '🕌', '🎒', '🎂', '💖', '🎀', '💐', '📌', '☕', '⭐', '🌙', '🏃‍♀️', '📝', '🎤'];
+    const QUOTES = [
+      'Bismillah—may this month bring barakah in clinic, call, and home.',
+      'Slow down where you can; your kids remember your warmth, not perfection.',
+      'Steady hands, soft heart, quiet gratitude.',
+      'Small steps every day still build a meaningful year.',
+      'Rest is part of the amanah too.',
+      'May every patient you care for feel safe and seen.',
+      'Keep what is gentle; let go of the noise.',
+      'Home is where the heaviest coat comes off.',
+      'Barakah lives in consistency, not rush.',
+      'Celebrate the quiet wins nobody else sees.',
+      'Grateful for every Saturday, every call, every hug.',
+      'Closing the year with shukr and lighter shoulders.'
+    ];
+    const DAY_GREETINGS = [
+      'Slow Sunday, soft heart ☀️',
+      "Be brave, it's Monday ✨",
+      'Step by step, Tuesday 🌿',
+      'Halfway glow, Wednesday 🌸',
+      'Almost there, Thursday ☕',
+      "It's Fri-yay! 🌷",
+      'Satur-yay, doc mama 🤍'
+    ];
+    const MOODS = [
+      { id: 1, color: '#e39bb0', emoji: '😄', label: 'Joy' },
+      { id: 2, color: '#7fa08b', emoji: '🌿', label: 'Calm' },
+      { id: 3, color: '#ebc973', emoji: '🙂', label: 'Okay' },
+      { id: 4, color: '#9f8fd1', emoji: '🫠', label: 'Tired' },
+      { id: 5, color: '#c9b8ae', emoji: '🌧️', label: 'Low' }
+    ];
+
+    function toKey(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+    function todayKey() {
+      const now = new Date();
+      return now.getFullYear() === 2027 ? toKey(now) : '2027-01-01';
+    }
+
+    function defaultState() {
+      const t = todayKey();
+      return {
+        selectedDate: t,
+        weekAnchor: t,
+        monthAnchor: '2027-01-01',
+        filter: 'ALL',
+        stampMode: false,
+        activeStamp: '🌸',
+        openPtEntryId: null,
+        draftPatients: [],
+        sheetsUrl: '',
+        sheetsToken: '',
+        entries: [
+          {
+            id: 'e-1',
+            cat: 'MAHSA',
+            kid: '',
+            date: t,
+            time: '09:00 Clinic',
+            title: 'MAHSA Saturday Clinic',
+            patients: ['Fatin', 'Aina', 'Ain']
+          },
+          {
+            id: 'e-2',
+            cat: 'HTPN',
+            kid: '',
+            date: t,
+            time: '17:00 Call',
+            title: 'HTPN Labour Room Oncall',
+            patients: []
+          }
+        ],
+        stickers: { [t]: ['🌸'] },
+        notes: { [t]: 'Quick reminders & handover.' },
+        moods: { [t]: 2 },
+        quran: { [t]: false },
+        milestones: [
+          { id: 'm-1', date: '2027-02-10', icon: '🕌', title: 'Ramadhan (Est.)' },
+          { id: 'm-2', date: '2027-03-12', icon: '🎒', title: 'School Holidays' }
+        ],
+        weights: [],
+        periods: [],
+        goals: [
+          { id: 'g-1', title: 'Weight < 50kg', progress: 0 },
+          { id: 'g-2', title: 'Extra net worth +25k', progress: 0 }
+        ],
+        tasks: [
+          { id: 't-1', title: 'Nuha asrama outing prep', tag: 'Nuha', done: false },
+          { id: 't-2', title: 'Aidin Hippo competition form', tag: 'Aidin', done: false }
+        ],
+        shopping: [
+          { id: 's-1', text: 'Dates & oats', bought: false }
+        ]
+      };
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(KEY);
+        return raw ? { ...defaultState(), ...JSON.parse(raw) } : defaultState();
+      } catch (e) {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(KEY, JSON.stringify(state)); }
+      catch (e) { toast('Storage full'); }
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove('show'), 1900);
+    }
+
+    function esc(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function switchTab(tab) {
+      ['planner', 'calendar', 'health', 'more'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === tab);
+      });
+      renderAll();
+    }
+
+    function shiftWeek(d) {
+      const dt = new Date(state.weekAnchor + 'T00:00:00');
+      dt.setDate(dt.getDate() + d * 7);
+      state.weekAnchor = toKey(dt);
+      renderWeek();
+    }
+
+    function shiftMonth(d) {
+      const dt = new Date(state.monthAnchor + 'T00:00:00');
+      dt.setMonth(dt.getMonth() + d);
+      state.monthAnchor = toKey(new Date(dt.getFullYear(), dt.getMonth(), 1));
+      renderCalendar();
+    }
+
+    function renderHeader() {
+      const dayIdx = new Date().getDay();
+      document.getElementById('greeting').textContent = DAY_GREETINGS[dayIdx] || 'Hey sunshine ✨';
+      document.getElementById('today-label').textContent =
+        new Date().toLocaleDateString('en-MY', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    }
+
+    function renderQuote() {
+      const mIdx = Number(state.selectedDate.slice(5, 7)) - 1;
+      const dt = new Date(2027, mIdx, 1);
+      document.getElementById('quote-month').textContent = dt.toLocaleDateString('en-MY', { month: 'long', year: 'numeric' });
+      document.getElementById('quote-text').textContent = `“${QUOTES[mIdx] || QUOTES[0]}”`;
+    }
+
+    function renderWeek() {
+      const anchor = new Date(state.weekAnchor + 'T00:00:00');
+      const offset = (anchor.getDay() + 6) % 7;
+      const mon = new Date(anchor); mon.setDate(anchor.getDate() - offset);
+      const sun = new Date(mon); sun.setDate(mon.getDate() + 6);
+      document.getElementById('week-range').textContent =
+        `${mon.toLocaleDateString('en-MY', { day: 'numeric', month: 'short' })} – ${sun.toLocaleDateString('en-MY', { day: 'numeric', month: 'short' })}`;
+
+      const wrap = document.getElementById('week-strip');
+      wrap.innerHTML = '';
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(mon); d.setDate(mon.getDate() + i);
+        const key = toKey(d);
+        const active = key === state.selectedDate;
+        const st = (state.stickers[key] || [])[0] || '';
+        const b = document.createElement('button');
+        b.className = `p-2 rounded-2xl border text-center transition ${
+          active ? 'bg-[#fae7ed] border-[#df96ab] font-bold' : 'bg-white border-[#eadcc9]'
+        }`;
+        b.innerHTML = `
+          <div class="text-[10px] text-[#8c7c72]">${d.toLocaleDateString('en-MY', { weekday: 'short' })}</div>
+          <div class="text-sm">${d.getDate()}</div>
+          <div class="h-4 text-xs leading-4">${st}</div>
+        `;
+        b.onclick = () => { state.selectedDate = key; renderPlanner(); };
+        wrap.appendChild(b);
+      }
+    }
+
+    function renderMoodAndQuran() {
+      const cur = state.moods[state.selectedDate];
+      const row = document.getElementById('mood-row');
+      row.innerHTML = '';
+      MOODS.forEach(m => {
+        const active = cur === m.id;
+        const b = document.createElement('button');
+        b.className = `py-2 rounded-xl border text-base transition ${active ? 'ring-2 ring-[#3b302b] scale-105' : ''}`;
+        b.style.background = m.color;
+        b.style.borderColor = 'rgba(59,48,43,0.12)';
+        b.title = m.label;
+        b.textContent = m.emoji;
+        b.onclick = () => { state.moods[state.selectedDate] = m.id; saveState(); renderMoodAndQuran(); toast(`Mood: ${m.label}`); };
+        row.appendChild(b);
+      });
+      const coloredCount = Object.keys(state.moods).length;
+      document.getElementById('mood-summary').textContent = `${coloredCount} days coloured in 2027`;
+
+      const done = !!state.quran[state.selectedDate];
+      document.getElementById('quran-label').textContent = done ? 'Completed ✨' : 'Not ticked yet';
+      const qBtn = document.getElementById('quran-btn');
+      qBtn.className = `relative z-10 px-4 py-2.5 rounded-2xl text-xs font-bold border transition active:scale-95 ${
+        done ? 'bg-[#e6f0e9] border-[#769b84] text-[#274d36]' : 'bg-white border-[#eadcc9]'
+      }`;
+    }
+
+    function toggleQuran() {
+      state.quran[state.selectedDate] = !state.quran[state.selectedDate];
+      saveState(); renderMoodAndQuran();
+    }
+
+    function toggleSticker(dateKey, emoji) {
+      const arr = state.stickers[dateKey] ? [...state.stickers[dateKey]] : [];
+      const i = arr.indexOf(emoji);
+      if (i >= 0) { arr.splice(i, 1); toast(`Peeled ${emoji}`); }
+      else { arr.push(emoji); toast(`Stamped ${emoji}`); }
+      state.stickers[dateKey] = arr;
+      saveState(); renderWeek(); renderStickers(); renderCalendar();
+    }
+
+    function renderStickers() {
+      const arr = state.stickers[state.selectedDate] || [];
+      document.getElementById('sticker-count').textContent = arr.length;
+      const box = document.getElementById('day-stickers');
+      box.innerHTML = arr.length ? '' : '<span class="text-xs text-[#9b8c82]">Tap a sticker below to decorate.</span>';
+      arr.forEach(em => {
+        const chip = document.createElement('button');
+        chip.className = 'px-2.5 py-1 rounded-full bg-white border border-[#eadcc9] text-base';
+        chip.textContent = em;
+        chip.onclick = () => toggleSticker(state.selectedDate, em);
+        box.appendChild(chip);
+      });
+      const tray = document.getElementById('sticker-tray');
+      tray.innerHTML = '';
+      STICKERS.forEach(em => {
+        const b = document.createElement('button');
+        b.className = 'px-2 py-1 rounded-xl bg-white border border-[#eadcc9] text-sm active:scale-95';
+        b.textContent = em;
+        b.onclick = () => toggleSticker(state.selectedDate, em);
+        tray.appendChild(b);
+      });
+    }
+
+    function catBadge(cat) {
+      if (cat === 'MAHSA') return '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#efeafc] text-[#4b387a]">MAHSA</span>';
+      if (cat === 'LEAVE_COVER') return '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#fcf2d4] text-[#634b12]">Leave / Cover</span>';
+      if (cat === 'FAMILY') return '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#fae7ed] text-[#7d364b]">Family</span>';
+      return '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#e6f0e9] text-[#284e38]">HTPN</span>';
+    }
+
+    function renderEntries() {
+      const wrap = document.getElementById('day-entries');
+      const list = state.entries.filter(e => e.date === state.selectedDate);
+      if (!list.length) {
+        wrap.innerHTML = '<div class="text-xs text-[#8c7c72] italic">Nothing logged for this day yet.</div>';
+        return;
+      }
+      wrap.innerHTML = '';
+      list.forEach(en => {
+        const pts = en.patients || [];
+        const open = state.openPtEntryId === en.id;
+        const card = document.createElement('div');
+        card.className = 'rounded-2xl border border-[#eadcc9] bg-white/90 p-3 space-y-2';
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                ${catBadge(en.cat)}
+                ${en.kid ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#f7efe4]">${esc(en.kid)}</span>` : ''}
+                <span class="text-[11px] text-[#7c6d64]">${esc(en.time || '')}</span>
+              </div>
+              <div class="text-sm font-bold mt-1">${esc(en.title)}</div>
+            </div>
+            <div class="flex items-center gap-1">
+              <button onclick="togglePtInline('${en.id}')" class="px-2 py-1 rounded-xl bg-[#f7efe4] text-[11px] font-semibold">+ Pt (${pts.length})</button>
+              <button onclick="delEntry('${en.id}')" class="px-2 py-1 rounded-xl text-xs text-[#9e475c]">✕</button>
+            </div>
+          </div>
+          ${pts.length ? `<div class="flex flex-wrap gap-1">${pts.map((p, i) => `<button onclick="delPt('${en.id}',${i})" class="px-2 py-0.5 rounded-full bg-[#fff8f9] border border-[#eadcc9] text-[11px]">${esc(p)} ×</button>`).join('')}</div>` : ''}
+          ${open ? `<div class="flex gap-1.5"><input id="pt-in-${en.id}" type="text" placeholder="Patient name" class="flex-1 rounded-xl border border-[#eadcc9] px-2.5 py-1 text-xs" /><button onclick="savePtInline('${en.id}')" class="px-3 py-1 rounded-xl bg-[#3b302b] text-white text-xs font-semibold">Add</button></div>` : ''}
+        `;
+        wrap.appendChild(card);
+      });
+    }
+
+    function togglePtInline(id) { state.openPtEntryId = state.openPtEntryId === id ? null : id; renderEntries(); }
+    function savePtInline(id) {
+      const inp = document.getElementById(`pt-in-${id}`);
+      const name = (inp && inp.value || '').trim();
+      if (!name) return;
+      const en = state.entries.find(e => e.id === id);
+      if (!en) return;
+      en.patients = en.patients || [];
+      en.patients.push(name);
+      saveState(); renderEntries(); toast('Patient added');
+    }
+    function delPt(id, i) {
+      const en = state.entries.find(e => e.id === id);
+      if (en && en.patients) { en.patients.splice(i, 1); saveState(); renderEntries(); }
+    }
+    function delEntry(id) { state.entries = state.entries.filter(e => e.id !== id); saveState(); renderEntries(); renderCalendar(); }
+
+    function saveNote() {
+      state.notes[state.selectedDate] = document.getElementById('day-note').value;
+      saveState(); toast('Note saved');
+    }
+
+    function renderPlanner() {
+      renderQuote(); renderWeek(); renderMoodAndQuran();
+      const dt = new Date(state.selectedDate + 'T00:00:00');
+      document.getElementById('spread-title').textContent =
+        dt.toLocaleDateString('en-MY', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
+      const ms = state.milestones.filter(m => m.date === state.selectedDate);
+      document.getElementById('spread-milestones').innerHTML = ms.map(m =>
+        `<span class="px-2.5 py-0.5 rounded-full bg-[#fcf2d4] text-[#5e4814] text-xs font-semibold">${m.icon} ${esc(m.title)}</span>`
+      ).join('');
+      renderStickers(); renderEntries();
+      document.getElementById('day-note').value = state.notes[state.selectedDate] || '';
+    }
+
+    function setFilter(f) { state.filter = f; renderCalendar(); }
+    function toggleStampMode() { state.stampMode = !state.stampMode; renderStampBar(); }
+    function renderStampBar() {
+      const btn = document.getElementById('stamp-btn');
+      btn.textContent = state.stampMode ? `✨ Stamp: ${state.activeStamp}` : '✨ Stamp: Off';
+      btn.className = `px-3 py-1 rounded-full text-xs font-semibold border ${state.stampMode ? 'bg-[#fae7ed] border-[#df96ab] text-[#7d364b]' : 'bg-white border-[#eadcc9]'}`;
+      const bar = document.getElementById('stamp-bar');
+      bar.classList.toggle('hidden', !state.stampMode);
+      bar.classList.toggle('flex', state.stampMode);
+      bar.innerHTML = '';
+      STICKERS.forEach(em => {
+        const b = document.createElement('button');
+        b.className = `px-2 py-1 rounded-lg text-sm border ${state.activeStamp === em ? 'bg-[#fae7ed] border-[#df96ab]' : 'bg-white border-[#eadcc9]'}`;
+        b.textContent = em;
+        b.onclick = () => { state.activeStamp = em; renderStampBar(); };
+        bar.appendChild(b);
+      });
+    }
+
+    function renderCalendar() {
+      document.querySelectorAll('.cal-filter').forEach(b => {
+        const on = b.dataset.f === state.filter;
+        b.className = `cal-filter px-2.5 py-1 rounded-full text-xs font-semibold border ${on ? 'bg-[#3b302b] text-white border-[#3b302b]' : 'bg-white border-[#eadcc9]'}`;
+      });
+      renderStampBar();
+
+      const anchor = new Date(state.monthAnchor + 'T00:00:00');
+      document.getElementById('cal-title').textContent = anchor.toLocaleDateString('en-MY', { month: 'long', year: 'numeric' });
+      const first = (new Date(anchor.getFullYear(), anchor.getMonth(), 1).getDay() + 6) % 7;
+      const days = new Date(anchor.getFullYear(), anchor.getMonth() + 1, 0).getDate();
+      const grid = document.getElementById('month-grid');
+      grid.innerHTML = '';
+      for (let i = 0; i < first; i++) grid.appendChild(document.createElement('div'));
+
+      for (let d = 1; d <= days; d++) {
+        const key = toKey(new Date(anchor.getFullYear(), anchor.getMonth(), d));
+        const evs = state.entries.filter(e => e.date === key && (
+          state.filter === 'ALL' ||
+          (state.filter === 'FAMILY' ? (e.cat === 'FAMILY' || e.cat === 'LEAVE_COVER') : e.cat === state.filter)
+        ));
+        const st = (state.stickers[key] || [])[0] || '';
+        const ms = state.milestones.filter(m => m.date === key);
+        const cell = document.createElement('button');
+        cell.className = `min-h-[58px] p-1 rounded-xl border text-left flex flex-col justify-between ${key === state.selectedDate ? 'bg-[#fae7ed] border-[#df96ab]' : 'bg-white border-[#eadcc9]'}`;
+        cell.innerHTML = `
+          <div class="flex justify-between text-[11px] font-semibold"><span>${d}</span><span>${st || (ms[0] ? ms[0].icon : '')}</span></div>
+          <div class="flex gap-1 flex-wrap">${evs.map(e => `<span class="w-2 h-2 rounded-full ${e.cat === 'MAHSA' ? 'bg-[#9f8fd1]' : e.cat === 'FAMILY' ? 'bg-[#df96ab]' : 'bg-[#769b84]'}"></span>`).join('')}</div>
+        `;
+        cell.onclick = () => {
+          if (state.stampMode) toggleSticker(key, state.activeStamp);
+          else { state.selectedDate = key; state.weekAnchor = key; switchTab('planner'); }
+        };
+        grid.appendChild(cell);
+      }
+
+      document.getElementById('milestones-list').innerHTML = state.milestones
+        .sort((a, b) => a.date.localeCompare(b.date))
+        .map(m => `<div class="flex justify-between items-center px-3 py-2 rounded-xl bg-white border border-[#eadcc9] text-xs"><span>${m.icon} <strong>${m.date}</strong> — ${esc(m.title)}</span><button onclick="delMs('${m.id}')" class="text-[#9e475c]">✕</button></div>`).join('');
+    }
+
+    function addMilestone() {
+      const date = document.getElementById('ms-date').value;
+      const title = document.getElementById('ms-title').value.trim();
+      const icon = document.getElementById('ms-icon').value;
+      if (!date || !title) return toast('Pick date & title');
+      state.milestones.push({ id: 'm-' + Date.now(), date, icon, title });
+      document.getElementById('ms-title').value = '';
+      saveState(); renderCalendar(); toast('Added');
+    }
+    function delMs(id) { state.milestones = state.milestones.filter(m => m.id !== id); saveState(); renderCalendar(); }
+
+    function renderHealth() {
+      document.getElementById('weight-list').innerHTML = state.weights.slice().reverse().map(w =>
+        `<div class="flex justify-between px-3 py-2 rounded-xl bg-white border border-[#eadcc9] text-xs"><span>${w.date}</span><strong>${w.kg} kg</strong></div>`
+      ).join('') || '<div class="text-xs text-[#8c7c72]">No weight logs yet.</div>';
+
+      document.getElementById('period-list').innerHTML = state.periods.slice().reverse().map(p =>
+        `<div class="px-3 py-2 rounded-xl bg-[#fae7ed]/70 border border-[#df96ab]/40 text-xs">🩸 ${p.start} → ${p.end || 'ongoing'}</div>`
+      ).join('') || '<div class="text-xs text-[#8c7c72]">No cycles logged.</div>';
+
+      document.getElementById('goals-list').innerHTML = state.goals.map(g => `
+        <div class="p-3 rounded-2xl bg-white border border-[#eadcc9] space-y-1.5">
+          <div class="flex justify-between text-xs font-semibold"><span>${esc(g.title)}</span><span>${g.progress}%</span></div>
+          <input type="range" min="0" max="100" value="${g.progress}" onchange="updGoal('${g.id}',this.value)" class="w-full accent-[#df96ab]" />
+        </div>
+      `).join('');
+    }
+
+    function addWeight() {
+      const kg = parseFloat(document.getElementById('weight-val').value);
+      if (isNaN(kg)) return;
+      state.weights.push({ id: 'w-' + Date.now(), date: state.selectedDate, kg });
+      document.getElementById('weight-val').value = '';
+      saveState(); renderHealth(); toast('Logged');
+    }
+    function addPeriod() {
+      const start = document.getElementById('period-start').value;
+      const end = document.getElementById('period-end').value;
+      if (!start) return;
+      state.periods.push({ id: 'p-' + Date.now(), start, end });
+      saveState(); renderHealth(); toast('Saved');
+    }
+    function openGoalModal() { document.getElementById('goal-title').value = ''; document.getElementById('goal-modal').classList.remove('hidden'); }
+    function closeGoalModal() { document.getElementById('goal-modal').classList.add('hidden'); }
+    function saveGoal() {
+      const title = document.getElementById('goal-title').value.trim();
+      if (!title) return;
+      state.goals.push({ id: 'g-' + Date.now(), title, progress: 0 });
+      saveState(); closeGoalModal(); renderHealth();
+    }
+    function updGoal(id, v) { const g = state.goals.find(x => x.id === id); if (g) { g.progress = Number(v); saveState(); renderHealth(); } }
+
+    function renderMore() {
+      document.getElementById('tasks-list').innerHTML = state.tasks.map(t => `
+        <label class="flex items-center justify-between px-3 py-2 rounded-xl bg-white border border-[#eadcc9] text-xs">
+          <span class="flex items-center gap-2"><input type="checkbox" ${t.done ? 'checked' : ''} onchange="togTask('${t.id}')" /><span class="${t.done ? 'line-through text-[#8c7c72]' : ''}">${esc(t.title)}</span></span>
+          <span class="px-2 py-0.5 rounded-full bg-[#f7efe4] text-[10px]">${esc(t.tag)}</span>
+        </label>
+      `).join('');
+
+      document.getElementById('shop-list').innerHTML = state.shopping.map(s => `
+        <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-white border border-[#eadcc9] text-xs">
+          <label class="flex items-center gap-2 flex-1"><input type="checkbox" ${s.bought ? 'checked' : ''} onchange="togShop('${s.id}')" /><span class="${s.bought ? 'line-through text-[#8c7c72]' : ''}">${esc(s.text)}</span></label>
+          <button onclick="delShop('${s.id}')" class="text-[#9e475c] ml-2">✕</button>
+        </div>
+      `).join('') || '<div class="text-xs text-[#8c7c72]">List is clear.</div>';
+    }
+
+    function addTask() {
+      const inp = document.getElementById('task-text');
+      const title = inp.value.trim();
+      if (!title) return;
+      state.tasks.push({ id: 't-' + Date.now(), title, tag: document.getElementById('task-tag').value, done: false });
+      inp.value = ''; saveState(); renderMore();
+    }
+    function togTask(id) { const t = state.tasks.find(x => x.id === id); if (t) { t.done = !t.done; saveState(); renderMore(); } }
+    function addShop() {
+      const inp = document.getElementById('shop-text');
+      const text = inp.value.trim();
+      if (!text) return;
+      state.shopping.push({ id: 's-' + Date.now(), text, bought: false });
+      inp.value = ''; saveState(); renderMore();
+    }
+    function togShop(id) { const s = state.shopping.find(x => x.id === id); if (s) { s.bought = !s.bought; saveState(); renderMore(); } }
+    function delShop(id) { state.shopping = state.shopping.filter(x => x.id !== id); saveState(); renderMore(); }
+    function clearBought() { state.shopping = state.shopping.filter(x => !x.bought); saveState(); renderMore(); toast('Cleared'); }
+
+    function openEntryModal(dateStr) {
+      state.draftPatients = [];
+      document.getElementById('en-date').value = dateStr || state.selectedDate;
+      document.getElementById('en-title').value = '';
+      document.getElementById('en-time').value = '';
+      renderDraftPts();
+      document.getElementById('entry-modal').classList.remove('hidden');
+    }
+    function closeEntryModal() { document.getElementById('entry-modal').classList.add('hidden'); }
+    function addDraftPt() {
+      const inp = document.getElementById('en-pt-input');
+      const name = inp.value.trim();
+      if (!name) return;
+      state.draftPatients.push(name);
+      inp.value = ''; renderDraftPts();
+    }
+    function renderDraftPts() {
+      document.getElementById('en-pt-chips').innerHTML = state.draftPatients.map((p, i) =>
+        `<span class="px-2 py-0.5 rounded-full bg-white border border-[#eadcc9] text-xs">${esc(p)} <button type="button" onclick="state.draftPatients.splice(${i},1);renderDraftPts();">×</button></span>`
+      ).join('');
+    }
+    function saveEntry() {
+      const date = document.getElementById('en-date').value || state.selectedDate;
+      const title = document.getElementById('en-title').value.trim();
+      if (!title) return toast('Enter title');
+      state.entries.push({
+        id: 'e-' + Date.now(),
+        cat: document.getElementById('en-cat').value,
+        kid: document.getElementById('en-kid').value,
+        date,
+        time: document.getElementById('en-time').value.trim(),
+        title,
+        patients: [...state.draftPatients]
+      });
+      state.selectedDate = date; state.weekAnchor = date;
+      saveState(); closeEntryModal(); renderAll(); toast('Saved');
+    }
+
+    function openPixelsModal() {
+      const months = ['J','F','M','A','M','J','J','A','S','O','N','D'];
+      let html = '<table class="w-full border-collapse text-[10px]"><thead><tr><th class="p-1 text-left">Day</th>';
+      months.forEach(m => html += `<th class="p-1">${m}</th>`);
+      html += '</tr></thead><tbody>';
+      for (let d = 1; d <= 31; d++) {
+        html += `<tr><td class="p-0.5 font-semibold text-[#7c6d64]">${d}</td>`;
+        for (let m = 0; m < 12; m++) {
+          const maxD = new Date(2027, m + 1, 0).getDate();
+          if (d > maxD) { html += '<td class="p-0.5"></td>'; continue; }
+          const key = toKey(new Date(2027, m, d));
+          const mood = MOODS.find(x => x.id === state.moods[key]);
+          html += `<td class="p-0.5"><button onclick="cyclePixel('${key}')" class="w-5 h-5 rounded border border-[#eadcc9]" style="background:${mood ? mood.color : '#fff'}"></button></td>`;
+        }
+        html += '</tr>';
+      }
+      html += '</tbody></table>';
+      document.getElementById('pixels-grid').innerHTML = html;
+      document.getElementById('pixels-modal').classList.remove('hidden');
+    }
+    function closePixelsModal() { document.getElementById('pixels-modal').classList.add('hidden'); }
+    function cyclePixel(key) {
+      const cur = state.moods[key] || 0;
+      const next = cur >= 5 ? 0 : cur + 1;
+      if (next === 0) delete state.moods[key]; else state.moods[key] = next;
+      saveState(); openPixelsModal(); renderMoodAndQuran();
+    }
+
+    function openSheetsModal() {
+      document.getElementById('sh-url').value = state.sheetsUrl || '';
+      document.getElementById('sh-token').value = state.sheetsToken || '';
+      document.getElementById('sheets-modal').classList.remove('hidden');
+    }
+    function closeSheetsModal() { document.getElementById('sheets-modal').classList.add('hidden'); }
+    function saveSheets() {
+      state.sheetsUrl = document.getElementById('sh-url').value.trim();
+      state.sheetsToken = document.getElementById('sh-token').value.trim();
+      saveState(); toast('Saved');
+    }
+    async function syncSheets(action) {
+      saveSheets();
+      if (!state.sheetsUrl) return toast('Paste /exec URL first');
+      try {
+        const res = await fetch(state.sheetsUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(action === 'backupAll' ? { action, token: state.sheetsToken, snapshot: state } : { action, token: state.sheetsToken })
+        });
+        const data = await res.json();
+        if (!data.ok) return toast(data.error || 'Sync failed');
+        if (action === 'listAll') {
+          ['entries','tasks','weights','periods','goals','notes','moods','quran','stickers'].forEach(k => {
+            if (data[k] !== undefined) state[k] = data[k];
+          });
+          saveState(); renderAll(); toast('Pulled');
+        } else toast('Backed up');
+      } catch (e) { toast('Check /exec URL'); }
+    }
+
+    function renderAll() { renderHeader(); renderPlanner(); renderCalendar(); renderHealth(); renderMore(); }
+    renderAll();
+  </script>
+</body>
+</html>
